@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="For Suhana"/>
+<title>For Suhana 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose:    #f7a8c4;
+    --blush:   #fde8f0;
+    --deep:    #c2185b;
+    --gold:    #f9d48b;
+    --ivory:   #fff8f2;
+    --lavender:#e8d5f5;
+    --soft:    #fdf0f8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #1a0a12;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #f7a8c4, #c2185b);
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    box-shadow: 0 0 12px #f7a8c4, 0 0 30px #c2185b88;
+  }
+  #cursor-trail {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid #f7a8c488;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease, opacity 0.3s;
+  }
+
+  /* ── CANVAS BACKGROUND ── */
+  #bgCanvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .hero-tag {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: var(--rose);
+    letter-spacing: 0.2em;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 14vw, 10rem);
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, #f9d48b 0%, #f7a8c4 40%, #e8d5f5 80%, #f9d48b 100%);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradShift 4s ease infinite, fadeUp 1s 0.6s both;
+    filter: drop-shadow(0 0 40px #c2185b66);
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    font-style: italic;
+    color: #fde8f0cc;
+    margin-top: 12px;
+    letter-spacing: 0.12em;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .divider {
+    margin: 28px auto;
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose), var(--gold), transparent);
+    animation: lineGrow 1.2s 1.2s forwards;
+  }
+
+  /* ── SCROLL CTA ── */
+  .scroll-hint {
+    position: absolute; bottom: 32px;
+    left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    opacity: 0; animation: fadeIn 1s 2.5s forwards;
+  }
+  .scroll-hint span {
+    font-size: 0.75rem; letter-spacing: 0.25em;
+    color: var(--rose); text-transform: uppercase;
+  }
+  .chevron {
+    width: 20px; height: 20px;
+    border-right: 2px solid var(--rose);
+    border-bottom: 2px solid var(--rose);
+    transform: rotate(45deg);
+    animation: bounce 1.4s infinite;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative; z-index: 10;
+    padding: clamp(40px, 10vw, 80px) 20px;
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .section-label {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.1rem; color: var(--gold);
+    letter-spacing: 0.2em; margin-bottom: 18px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-style: italic; color: var(--blush);
+    margin-bottom: 20px; line-height: 1.25;
+  }
+
+  .section-body {
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+    color: #fde8f0bb;
+    line-height: 1.9; font-weight: 300;
+  }
+
+  /* ── SHAYARI SECTION ── */
+  .shayari-container {
+    position: relative;
+    max-width: 750px;
+    margin: 0 auto;
+    padding: clamp(30px, 5vw, 60px) clamp(20px, 4vw, 40px);
+    background: linear-gradient(135deg, #2a0d1e66, #1e0a1666);
+    border: 1px solid #f7a8c418;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .shayari-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, #f7a8c422, transparent 70%);
+    filter: blur(60px);
+    animation: glowPulse 4s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  .shayari-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .shayari-verse {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+    color: #fde8f0bb;
+    line-height: 2.2;
+    font-weight: 300;
+    margin: 8px 0;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+    text-shadow: 0 0 15px #f7a8c411;
+    letter-spacing: 0.05em;
+  }
+
+  .shayari-stanza {
+    margin: 28px 0;
+    padding: 0;
+  }
+
+  .shayari-verse:nth-child(1) { animation-delay: 0.2s; }
+  .shayari-verse:nth-child(2) { animation-delay: 0.4s; }
+  .shayari-verse:nth-child(3) { animation-delay: 0.6s; }
+  .shayari-verse:nth-child(4) { animation-delay: 0.8s; }
+
+  .shayari-stanza:nth-of-type(2) .shayari-verse:nth-child(1) { animation-delay: 1.1s; }
+  .shayari-stanza:nth-of-type(2) .shayari-verse:nth-child(2) { animation-delay: 1.3s; }
+  .shayari-stanza:nth-of-type(2) .shayari-verse:nth-child(3) { animation-delay: 1.5s; }
+  .shayari-stanza:nth-of-type(2) .shayari-verse:nth-child(4) { animation-delay: 1.7s; }
+
+  .shayari-stanza:nth-of-type(3) .shayari-verse:nth-child(1) { animation-delay: 2s; }
+  .shayari-stanza:nth-of-type(3) .shayari-verse:nth-child(2) { animation-delay: 2.2s; }
+  .shayari-stanza:nth-of-type(3) .shayari-verse:nth-child(3) { animation-delay: 2.4s; }
+  .shayari-stanza:nth-of-type(3) .shayari-verse:nth-child(4) { animation-delay: 2.6s; }
+
+  .shayari-stanza:nth-of-type(4) .shayari-verse:nth-child(1) { animation-delay: 2.9s; }
+  .shayari-stanza:nth-of-type(4) .shayari-verse:nth-child(2) { animation-delay: 3.1s; }
+  .shayari-stanza:nth-of-type(4) .shayari-verse:nth-child(3) { animation-delay: 3.3s; }
+  .shayari-stanza:nth-of-type(4) .shayari-verse:nth-child(4) { animation-delay: 3.5s; }
+
+  .shayari-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #f7a8c422, transparent);
+    margin: 20px 0;
+    opacity: 0;
+    animation: fadeIn 0.8s ease forwards;
+  }
+
+  /* ── LETTER SECTION ── */
+  #letter {
+    background: linear-gradient(180deg, transparent, #2a0d1e44, transparent);
+    border-radius: 32px;
+    border: 1px solid #f7a8c418;
+    padding: 60px 40px;
+    margin: 0 auto;
+    max-width: 700px;
+  }
+
+  .quote-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem; line-height: 0.5;
+    color: var(--rose); opacity: 0.3;
+    display: block; margin-bottom: -20px;
+  }
+
+  /* ── HEART PULSE ── */
+  #heartSection {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 20px;
+  }
+  .big-heart {
+    font-size: 6rem;
+    animation: heartBeat 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #c2185b) drop-shadow(0 0 50px #f7a8c4);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 50px 20px 70px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: var(--rose);
+    letter-spacing: 0.08em;
+  }
+  footer small {
+    display: block; margin-top: 10px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem; color: #f7a8c466;
+    letter-spacing: 0.15em;
+    font-style: italic;
+  }
+
+  /* ── SIGNATURE ── */
+  .signature {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 100;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #f9d48b, #f7a8c4, #e8d5f5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 15px #f7a8c433);
+    text-shadow: 0 0 10px #c2185b22;
+    letter-spacing: 0.05em;
+    pointer-events: none;
+    animation: signatureGlow 3s ease-in-out infinite;
+  }
+
+  @keyframes signatureGlow {
+    0%, 100% { 
+      filter: drop-shadow(0 0 15px #f7a8c433);
+    }
+    50% { 
+      filter: drop-shadow(0 0 25px #f7a8c466) drop-shadow(0 0 35px #c2185b33);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .signature {
+      bottom: 15px;
+      right: 15px;
+      font-size: 1rem;
+    }
+  }
+  .petal {
+    position: fixed; pointer-events: none;
+    font-size: 1.2rem; opacity: 0;
+    z-index: 5;
+    animation: petalFall linear infinite;
+  }
+
+  /* ── KEYFRAMES ── */
+  @keyframes gradShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+  @keyframes lineGrow {
+    to { width: 200px; }
+  }
+  @keyframes bounce {
+    0%, 100% { transform: rotate(45deg) translateY(0); }
+    50%       { transform: rotate(45deg) translateY(6px); }
+  }
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    14%       { transform: scale(1.15); }
+    28%       { transform: scale(1); }
+    42%       { transform: scale(1.1); }
+    56%       { transform: scale(1); }
+  }
+  @keyframes floatIcon {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+  }
+  @keyframes petalFall {
+    0%   { transform: translateY(-40px) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 20px #f7a8c433; }
+    50%       { box-shadow: 0 0 50px #f7a8c466, 0 0 80px #c2185b33; }
+  }
+
+
+
+  /* ── BIRTHDAY SECTION ── */
+  #birthdaySection {
+    background: linear-gradient(135deg, #2a0d1e88, #1e0a1688, #2a0d1e88);
+    border-top: 1px solid #f7a8c418;
+    border-bottom: 1px solid #f7a8c418;
+    padding: 100px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .birthday-container {
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .birthday-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, #c2185b33, transparent 70%);
+    filter: blur(50px);
+    animation: glowPulse 3s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  .birthday-wishes {
+    position: relative;
+    z-index: 1;
+  }
+
+  .birthday-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.3vw, 1.25rem);
+    color: #fde8f0aa;
+    line-height: 1.9;
+    font-weight: 300;
+    margin: 0;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+    text-shadow: 0 0 20px #f7a8c411;
+  }
+
+  .birthday-line.special {
+    color: var(--gold);
+    font-style: italic;
+    font-weight: 400;
+    text-shadow: 0 0 20px #f9d48b22;
+  }
+
+  .confetti-wrapper {
+    position: relative;
+    height: 80px;
+    margin-top: 40px;
+    z-index: 1;
+  }
+
+  .confetti {
+    position: absolute;
+    font-size: 2.5rem;
+    pointer-events: none;
+    opacity: 0;
+    animation: confettiFall ease-in infinite;
+  }
+
+  .confetti-1 {
+    left: 10%;
+    animation-duration: 3.5s;
+    animation-delay: 0s;
+  }
+  .confetti-2 {
+    left: 20%;
+    animation-duration: 4s;
+    animation-delay: 0.3s;
+  }
+  .confetti-3 {
+    left: 35%;
+    animation-duration: 3.8s;
+    animation-delay: 0.6s;
+  }
+  .confetti-4 {
+    left: 50%;
+    animation-duration: 4.2s;
+    animation-delay: 0.9s;
+  }
+  .confetti-5 {
+    left: 65%;
+    animation-duration: 3.9s;
+    animation-delay: 0.5s;
+  }
+  .confetti-6 {
+    left: 80%;
+    animation-duration: 4.1s;
+    animation-delay: 0.2s;
+  }
+  .confetti-7 {
+    left: 15%;
+    animation-duration: 3.7s;
+    animation-delay: 1s;
+  }
+  .confetti-8 {
+    left: 75%;
+    animation-duration: 4.3s;
+    animation-delay: 0.7s;
+  }
+
+  @keyframes confettiFall {
+    0% {
+      opacity: 0;
+      transform: translateY(-60px) rotateZ(0deg) scale(1);
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(100vh) rotateZ(720deg) scale(0.3);
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- STAR/PARTICLE CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- ════════════ HERO ════════════ -->
+<section id="hero">
+  <p class="hero-tag">✦ A little something, just for you ✦</p>
+  <h1 class="hero-name">Suhana</h1>
+  <div class="divider"></div>
+  <p class="hero-sub">You are the poem I never knew how to write 🌸</p>
+
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="chevron"></div>
+  </div>
+</section>
+
+<!-- ════════════ INTRO ════════════ -->
+<section>
+  <p class="section-label">✦ Why you matter ✦</p>
+  <h2 class="section-title">The world is warmer<br/>because you exist in it</h2>
+  <p class="section-body">
+    Some friendships are seasons — they come and go with the weather.
+    But you, Suhana, are something far rarer. You are a <em>place</em>.
+    A place I return to when everything else feels uncertain.
+    A place where I can be entirely myself, without apology, without performance.
+    Lucky doesn't even begin to cover what I feel.
+  </p>
+</section>
+
+<!-- ════════════ SHAYARI ════════════ -->
+<section>
+  <p class="section-label">✦ My heart speaks in verses ✦</p>
+  <h2 class="section-title">For You, In Every Word</h2>
+
+  <div class="shayari-container">
+    <div class="shayari-glow"></div>
+    <div class="shayari-content">
+      <div class="shayari-stanza">
+        <p class="shayari-verse">Har dua mein teri khushi mangi hai,</p>
+        <p class="shayari-verse">Tere liye sitaron se roshni mangi hai,</p>
+        <p class="shayari-verse">Na ho jisme koi bhi gham,</p>
+        <p class="shayari-verse">Khuda se tere liye wo zindagi mangi hai…</p>
+      </div>
+
+      <div class="shayari-divider"></div>
+
+      <div class="shayari-stanza">
+        <p class="shayari-verse">Aaj ka din hai teri muskaan ka tyohaar,</p>
+        <p class="shayari-verse">Tere bina lagta hai duniya bekaar,</p>
+        <p class="shayari-verse">Tu hai meri duaon ka sabse khoobsurat hisaab,</p>
+        <p class="shayari-verse">Meri zindagi ka sabse pyara inaam.</p>
+      </div>
+
+      <div class="shayari-divider"></div>
+
+      <div class="shayari-stanza">
+        <p class="shayari-verse">Tere saath har pal ek nayi roshni paata hoon,</p>
+        <p class="shayari-verse">Tere bina main apne aap ko adhoora paata hoon,</p>
+        <p class="shayari-verse">Teri hansi meri duniya ka geet hai,</p>
+        <p class="shayari-verse">Tere hone se hi meri zindagi preet hai.</p>
+      </div>
+
+      <div class="shayari-divider"></div>
+
+      <div class="shayari-stanza">
+        <p class="shayari-verse">Janmadin par bas yeh armaan hai mera,</p>
+        <p class="shayari-verse">Har khushi ho tere kadmon ke aage khada,</p>
+        <p class="shayari-verse">Tu rahe sada mere dil ke sabse kareeb,</p>
+        <p class="shayari-verse">Meri duaon ka noor, meri zindagi ka naseeb.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ LETTER ════════════ -->
+<section>
+  <div id="letter">
+    <span class="quote-mark">"</span>
+    <p class="section-body" style="font-style:italic; font-size:clamp(1.1rem,2.5vw,1.4rem); color: var(--blush);">
+      Dear Suhana,<br/><br/>
+      I don't say it nearly enough — but I am so, so grateful that this life has you in it.
+      You make ordinary days feel like they mean something.
+      You remind me to laugh when I forget how.
+      You hold space for me in ways most people never learn to.<br/><br/>
+      If the universe was kind enough to put you in my path,
+      then I think I must have done something right — even if I can't remember what.<br/><br/>
+      You deserve every good thing. Every sunrise, every soft moment, every dream that comes true.
+      You deserve someone who shows up for you the way you always show up for others.<br/><br/>
+      I am the lucky one. I really, truly am. 🌸
+    </p>
+  </div>
+</section>
+
+<!-- ════════════ BIRTHDAY WISH ════════════ -->
+<section id="birthdaySection" style="position: relative;">
+  <p class="section-label" style="animation: fadeIn 0.8s ease forwards;">✦ On Your Special Day ✦</p>
+  
+  <div class="birthday-container">
+    <div class="birthday-glow"></div>
+    <h2 class="section-title" style="font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: 30px; animation: fadeUp 1s 0.3s both;">Happy Birthday,<br/>Suhana</h2>
+    
+    <div class="birthday-wishes">
+      <p class="birthday-line" style="animation-delay: 0.6s;">On this day, the world became a little more beautiful—</p>
+      <p class="birthday-line" style="animation-delay: 0.8s;">because you were born into it.</p>
+      
+      <p class="birthday-line" style="animation-delay: 1s; margin-top: 24px;">You are not just a year older today;</p>
+      <p class="birthday-line" style="animation-delay: 1.2s;">you are a year more of everything good—</p>
+      <p class="birthday-line" style="animation-delay: 1.4s;">more wisdom, more grace, more light.</p>
+      
+      <p class="birthday-line" style="animation-delay: 1.6s; margin-top: 24px;">I hope your birthday is filled with</p>
+      <p class="birthday-line" style="animation-delay: 1.8s;">the same warmth you give to everyone around you.</p>
+      
+      <p class="birthday-line special" style="animation-delay: 2s; margin-top: 32px; font-size: clamp(1.1rem, 2.5vw, 1.3rem);">
+        Thank you for being exactly who you are.
+      </p>
+      
+      <p class="birthday-line special" style="animation-delay: 2.2s; font-size: clamp(1.1rem, 2.5vw, 1.3rem);">
+        Here's to celebrating YOU today and always. 💖
+      </p>
+    </div>
+
+    <div class="confetti-wrapper">
+      <span class="confetti confetti-1">✨</span>
+      <span class="confetti confetti-2">💖</span>
+      <span class="confetti confetti-3">🌸</span>
+      <span class="confetti confetti-4">✨</span>
+      <span class="confetti confetti-5">💕</span>
+      <span class="confetti confetti-6">🌺</span>
+      <span class="confetti confetti-7">✨</span>
+      <span class="confetti confetti-8">💗</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ HEART ════════════ -->
+<section id="heartSection">
+  <p class="section-label">✦ always ✦</p>
+  <div class="big-heart">💗</div>
+  <h2 class="section-title" style="font-size:clamp(1.4rem,4vw,2.4rem);">Close to my heart,<br/>always.</h2>
+  <p class="section-body" style="max-width:520px; margin:0 auto;">
+    No matter where life takes us, this friendship is one of the things
+    I will always hold with both hands.
+  </p>
+</section>
+
+<!-- ════════════ FINAL NAME ════════════ -->
+<section style="padding: 60px 20px;">
+  <div class="final-name">
+    <p style="font-family: 'Dancing Script', cursive; font-size: clamp(0.9rem, 2vw, 1.1rem); color: var(--gold); letter-spacing: 0.2em; margin-bottom: 12px; opacity: 0; animation: fadeUp 1s 0.5s forwards;">for</p>
+    <h1 style="font-family: 'Playfair Display', serif; font-size: clamp(3rem, 12vw, 5rem); font-style: italic; font-weight: 700; color: var(--blush); line-height: 1; opacity: 0; animation: fadeUp 1s 0.8s forwards; filter: drop-shadow(0 0 30px #c2185b44);">Suhana</h1>
+    <p style="font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.2vw, 1.2rem); color: #fde8f0aa; font-style: italic; margin-top: 12px; letter-spacing: 0.08em; opacity: 0; animation: fadeUp 1s 1.1s forwards;">with all my love</p>
+  </div>
+</section>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer>
+  Made with love, just for Suhana 💖
+  <small>✦ you are enough · you are wonderful · you are loved ✦</small>
+</footer>
+
+<!-- ════════════ SIGNATURE ════════════ -->
+<div class="signature">-Jasabant</div>
+
+<!-- ════════════ SCRIPT ════════════ -->
+<script>
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+const trail  = document.getElementById('cursor-trail');
+let mx = 0, my = 0, tx = 0, ty = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+function animTrail() {
+  tx += (mx - tx) * 0.12;
+  ty += (my - ty) * 0.12;
+  trail.style.left = tx + 'px';
+  trail.style.top  = ty + 'px';
+  requestAnimationFrame(animTrail);
+}
+animTrail();
+
+/* ── CANVAS PARTICLES ── */
+const canvas = document.getElementById('bgCanvas');
+const ctx    = canvas.getContext('2d');
+let W, H, particles = [], stars = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Stars
+for (let i = 0; i < 200; i++) {
+  stars.push({
+    x: Math.random() * 1920,
+    y: Math.random() * 3000,
+    r: Math.random() * 1.2 + 0.2,
+    a: Math.random(),
+    speed: Math.random() * 0.003 + 0.001,
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+// Floating orbs
+for (let i = 0; i < 8; i++) {
+  particles.push({
+    x: Math.random() * 1920,
+    y: Math.random() * 1080,
+    r: Math.random() * 120 + 60,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    hue: Math.random() > 0.5 ? '#c2185b' : '#7b1fa2',
+    alpha: Math.random() * 0.06 + 0.02
+  });
+}
+
+function drawCanvas(t) {
+  ctx.clearRect(0, 0, W, H);
+
+  // Ambient orbs
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < -200) p.x = W + 200;
+    if (p.x > W + 200) p.x = -200;
+    if (p.y < -200) p.y = H + 200;
+    if (p.y > H + 200) p.y = -200;
+
+    const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+    grad.addColorStop(0, p.hue + 'aa');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Stars
+  ctx.globalAlpha = 1;
+  stars.forEach(s => {
+    const pulse = 0.4 + 0.6 * Math.sin(t * s.speed * 1000 + s.phase);
+    ctx.globalAlpha = s.a * pulse;
+    ctx.fillStyle = '#fde8f0';
+    ctx.beginPath();
+    ctx.arc(s.x % W, s.y % H, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawCanvas);
+}
+requestAnimationFrame(drawCanvas);
+
+/* ── FALLING PETALS ── */
+const petalEmojis = ['🌸', '🌺', '✿', '🌷', '💮', '🌹'];
+function spawnPetal() {
+  const el = document.createElement('div');
+  el.className = 'petal';
+  el.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+  el.style.left = Math.random() * 100 + 'vw';
+  el.style.fontSize = (Math.random() * 1.2 + 0.7) + 'rem';
+  const dur = Math.random() * 6 + 6;
+  el.style.animationDuration = dur + 's';
+  el.style.animationDelay    = '0s';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), dur * 1000);
+}
+setInterval(spawnPetal, 700);
+
+/* ── CLICK & TOUCH HEARTS ── */
+const clickEmojis = ['💖', '💗', '💓', '✨', '🌸', '💝'];
+
+function createEmoji(x, y) {
+  const el = document.createElement('div');
+  el.textContent = clickEmojis[Math.floor(Math.random() * clickEmojis.length)];
+  Object.assign(el.style, {
+    position: 'fixed',
+    left: x + 'px',
+    top: y + 'px',
+    fontSize: '1.8rem',
+    pointerEvents: 'none',
+    zIndex: 9999,
+    transform: 'translate(-50%, -50%)',
+    animation: 'fadeUp 1s ease forwards'
+  });
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+// Mouse click events
+document.addEventListener('click', e => {
+  createEmoji(e.clientX, e.clientY);
+});
+
+// Touch events for mobile
+document.addEventListener('touchstart', e => {
+  Array.from(e.touches).forEach(touch => {
+    createEmoji(touch.clientX, touch.clientY);
+  });
+}, { passive: true });
+
+// Optional: Add secondary touch feedback
+document.addEventListener('touchend', e => {
+  if (e.changedTouches.length > 0) {
+    const touch = e.changedTouches[0];
+    createEmoji(touch.clientX, touch.clientY);
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
